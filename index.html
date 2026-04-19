@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Just For You 💌</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --rose: #b5294e;
+        --rose-light: #fdeef3;
+        --rose-mid: #d63f6a;
+        --gold: #c49a5a;
+        --dark: #1a0f13;
+        --cream: #fdf8f4;
+        --card-bg: #ffffff;
+        --text: #1a0f13;
+        --muted: #9a8890;
+        --border: #f0e6eb;
+        --shadow: 0 8px 40px rgba(181, 41, 78, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--cream);
+        min-height: 100vh;
+        color: var(--text);
+        overflow-x: hidden;
+      }
+
+      /* ── Petals ── */
+      .petals-bg {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+      .petal {
+        position: absolute;
+        background: #f5c2d0;
+        border-radius: 0 100% 0 100%;
+        opacity: 0;
+        animation: petalFall linear infinite;
+      }
+      @keyframes petalFall {
+        0% {
+          transform: translateY(-20px) rotate(0deg);
+          opacity: 0.6;
+        }
+        100% {
+          transform: translateY(110vh) rotate(400deg);
+          opacity: 0;
+        }
+      }
+
+      .corner {
+        position: fixed;
+        font-size: 22px;
+        opacity: 0.12;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .corner.tl {
+        top: 20px;
+        left: 20px;
+      }
+      .corner.tr {
+        top: 20px;
+        right: 20px;
+      }
+      .corner.bl {
+        bottom: 20px;
+        left: 20px;
+      }
+      .corner.br {
+        bottom: 20px;
+        right: 20px;
+      }
+
+      /* ── Layout ── */
+      .page {
+        position: relative;
+        z-index: 1;
+        padding: 60px 20px 80px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+      }
+
+      /* ── Hero ── */
+      .hero {
+        text-align: center;
+        max-width: 520px;
+        margin-bottom: 56px;
+        animation: fadeUp 0.7s ease both;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .hero-icon {
+        font-size: 56px;
+        margin-bottom: 18px;
+        display: block;
+        animation: pulse 2s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+      .hero h1 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(2rem, 6vw, 3rem);
+        font-weight: 600;
+        color: var(--dark);
+        line-height: 1.2;
+        margin-bottom: 12px;
+      }
+      .hero h1 em {
+        color: var(--rose);
+        font-style: italic;
+      }
+      .hero p {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 1.1rem;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      /* ── Section label ── */
+      .section-label {
+        width: 100%;
+        max-width: 640px;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--rose);
+        font-weight: 500;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        animation: fadeUp 0.7s ease 0.2s both;
+      }
+      .section-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, var(--border), transparent);
+      }
+
+      /* ── Facts grid ── */
+      .facts-grid {
+        width: 100%;
+        max-width: 640px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        margin-bottom: 64px;
+      }
+
+      /* ── Flip card ── */
+      .flip-wrap {
+        perspective: 1200px;
+        height: 200px;
+      }
+      .flip-card {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+      }
+      .flip-card.flipped {
+        transform: rotateY(180deg);
+      }
+
+      .flip-front,
+      .flip-back {
+        position: absolute;
+        inset: 0;
+        border-radius: 20px;
+        backface-visibility: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 24px;
+        text-align: center;
+      }
+
+      /* Front — dark romantic */
+      .flip-front {
+        background: linear-gradient(135deg, #2a1520, #4a1a2e);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+      }
+      .ff-num {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.3);
+        margin-bottom: 2px;
+      }
+      .ff-icon {
+        font-size: 28px;
+        animation: pulse 2s ease-in-out infinite;
+      }
+      .ff-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.8);
+      }
+      .ff-hint {
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.3);
+        margin-top: 4px;
+      }
+
+      /* Back — rose */
+      .flip-back {
+        background: linear-gradient(135deg, #b5294e, #d63f6a);
+        transform: rotateY(180deg);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 12px 40px rgba(181, 41, 78, 0.4);
+      }
+      .fb-icon {
+        font-size: 24px;
+      }
+      .fb-text {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1rem;
+        font-style: italic;
+        color: white;
+        line-height: 1.55;
+      }
+
+      /* ── Divider ── */
+      .divider {
+        width: 100%;
+        max-width: 640px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 40px;
+        animation: fadeUp 0.7s ease 0.4s both;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--border),
+          transparent
+        );
+      }
+      .divider span {
+        font-size: 20px;
+        opacity: 0.6;
+      }
+
+      /* ── Letter ── */
+      .letter-wrap {
+        width: 100%;
+        max-width: 640px;
+        animation: fadeUp 0.7s ease 0.5s both;
+      }
+      .letter-card {
+        background: var(--card-bg);
+        border-radius: 24px;
+        padding: 44px 40px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+      @media (max-width: 500px) {
+        .letter-card {
+          padding: 32px 22px;
+        }
+      }
+      .letter-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--rose), #f4a0bf, var(--gold));
+      }
+      .letter-salutation {
+        display: block;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.3rem;
+        font-style: italic;
+        color: var(--rose);
+        margin-bottom: 22px;
+      }
+      .letter-body {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.1rem;
+        line-height: 1.95;
+        color: var(--dark);
+        white-space: pre-wrap;
+      }
+      .letter-body .char {
+        animation: charIn 0.03s ease forwards;
+      }
+      @keyframes charIn {
+        to {
+          opacity: 1;
+        }
+      }
+
+      .letter-sign {
+        display: block;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.2rem;
+        font-style: italic;
+        color: var(--rose);
+        margin-top: 30px;
+        opacity: 0;
+        transition: opacity 0.9s;
+      }
+      .letter-sign.show {
+        opacity: 1;
+      }
+
+      /* love button */
+      .love-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 32px;
+        background: var(--rose);
+        color: white;
+        border: none;
+        padding: 14px 38px;
+        border-radius: 50px;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.15rem;
+        cursor: pointer;
+        box-shadow: 0 8px 28px rgba(181, 41, 78, 0.35);
+        opacity: 0;
+        transition: opacity 0.6s, transform 0.2s;
+        pointer-events: none;
+      }
+      .love-btn.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .love-btn:hover {
+        transform: scale(1.04);
+      }
+
+      /* confetti */
+      .confetti-piece {
+        position: fixed;
+        border-radius: 2px;
+        pointer-events: none;
+        z-index: 999;
+        animation: cFall 2.5s ease forwards;
+      }
+      @keyframes cFall {
+        0% {
+          transform: translateY(-10px) rotate(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(110vh) rotate(720deg);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="petals-bg" id="petals"></div>
+    <div class="corner tl">🌸</div>
+    <div class="corner tr">🌸</div>
+    <div class="corner bl">🌸</div>
+    <div class="corner br">🌸</div>
+
+    <div class="page">
+      <!-- Hero -->
+      <div class="hero">
+        <span class="hero-icon">💌</span>
+        <h1>Little facts<br />about <em>US.</em></h1>
+        <p>
+          Six things I want you to keep,<br />and a letter waiting at the end.
+        </p>
+      </div>
+
+      <!-- Section label -->
+      <div class="section-label">Tap each card to reveal</div>
+
+      <!-- Facts grid -->
+      <div class="facts-grid">
+        <!-- Card 1 -->
+        <div class="flip-wrap">
+          <div class="flip-card" onclick="flip(this)">
+            <div class="flip-front">
+              <div class="ff-num">Fact 01</div>
+              <div class="ff-icon">✨</div>
+              <div class="ff-label">Touch me to reveal</div>
+              <div class="ff-hint">tap to flip</div>
+            </div>
+            <div class="flip-back">
+              <div class="fb-icon">💕</div>
+              <div class="fb-text">
+                If you asked me how many times you came in my mind, I would say
+                once, because you came and never left...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="flip-wrap">
+          <div class="flip-card" onclick="flip(this)">
+            <div class="flip-front">
+              <div class="ff-num">Fact 02</div>
+              <div class="ff-icon">🌅</div>
+              <div class="ff-label">Touch me to reveal</div>
+              <div class="ff-hint">tap to flip</div>
+            </div>
+            <div class="flip-back">
+              <div class="fb-icon">🌅</div>
+              <div class="fb-text">
+                No matter how much time I spend with you, I always end up
+                wanting more.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="flip-wrap">
+          <div class="flip-card" onclick="flip(this)">
+            <div class="flip-front">
+              <div class="ff-num">Fact 03</div>
+              <div class="ff-icon">🌿</div>
+              <div class="ff-label">Touch me to reveal</div>
+              <div class="ff-hint">tap to flip</div>
+            </div>
+            <div class="flip-back">
+              <div class="fb-icon">🌿</div>
+              <div class="fb-text">
+                you are a one of kind, I have never met such a woman with
+                self-confidence and personality like you.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="flip-wrap">
+          <div class="flip-card" onclick="flip(this)">
+            <div class="flip-front">
+              <div class="ff-num">Fact 04</div>
+              <div class="ff-icon">🗺️</div>
+              <div class="ff-label">Touch me to reveal</div>
+              <div class="ff-hint">tap to flip</div>
+            </div>
+            <div class="flip-back">
+              <div class="fb-icon">🗺️</div>
+              <div class="fb-text">
+                once I get up and before I go to sleep, I check for your
+                notifications and the rest of the day I'm waiting for them.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="flip-wrap">
+          <div class="flip-card" onclick="flip(this)">
+            <div class="flip-front">
+              <div class="ff-num">Fact 05</div>
+              <div class="ff-icon">💭</div>
+              <div class="ff-label">Touch me to reveal</div>
+              <div class="ff-hint">tap to flip</div>
+            </div>
+            <div class="flip-back">
+              <div class="fb-icon">💭</div>
+              <div class="fb-text">
+                The best one I met that set her boundaries easily
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="flip-wrap">
+          <div class="flip-card" onclick="flip(this)">
+            <div class="flip-front">
+              <div class="ff-num">Fact 06</div>
+              <div class="ff-icon">🌙</div>
+              <div class="ff-label">Touch me to reveal</div>
+              <div class="ff-hint">tap to flip</div>
+            </div>
+            <div class="flip-back">
+              <div class="fb-icon">🌙</div>
+              <div class="fb-text">
+                If I'm talking about you to a stranger I would say proudly: This
+                is my future wife -Mawadaty- , she is so kind , I never get
+                bored talking to her , she is so unique with her values and
+                attitude and..... I think I need to stop here for now at least.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /facts-grid -->
+
+      <!-- Divider -->
+      <div class="divider"><span>💌</span></div>
+
+      <!-- Section label -->
+      <div class="section-label" style="margin-bottom: 24px">
+        A letter for you
+      </div>
+
+      <!-- Letter -->
+      <div class="letter-wrap">
+        <div class="letter-card" dir="rtl">
+          <span class="letter-salutation">Mawadaty</span>
+          <div class="letter-body" id="letter-body"></div>
+          <span class="letter-sign" id="letter-sign"
+            >Forever yours, with all my heart. 🌹</span
+          >
+        </div>
+        <div style="text-align: center">
+          <button class="love-btn" id="love-btn" onclick="launchConfetti()">
+            💕You inspire my creativity
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- /page -->
+
+    <script>
+      // ── Petals ──
+      const pc = document.getElementById("petals");
+      for (let i = 0; i < 24; i++) {
+        const p = document.createElement("div");
+        p.className = "petal";
+        const sz = 6 + Math.random() * 12;
+        p.style.cssText = `left:${
+          Math.random() * 100
+        }vw;width:${sz}px;height:${sz}px;animation-duration:${
+          6 + Math.random() * 10
+        }s;animation-delay:${Math.random() * 14}s;`;
+        pc.appendChild(p);
+      }
+
+      // ── Flip ──
+      function flip(card) {
+        card.classList.toggle("flipped");
+      }
+
+      // ── Letter ──
+      const LETTER = `هتتعودي 
+      بعدها فضلتي تبصي لتحت ولفوق لمدة ثواني ثم تغيرت ملامحك، قادر حاليا اعرف انتي زعلانة ومتضايقة ولا لا 
+      بعد الموقف ده حصل من كل واحد فينا حركة في قمة اللطافة وهي انه كل طرف ابتدى يفكر في حل مريح للطرف الآخر 
+      الحركة دي فرقت معايا جدا واتوقع معاكي شوية 
+      بعدها جتلي فكرة قد تجديها في منتهى الاستغراب ولكن لو كل الخلافات معاكي هتمشي بالشكل ده ف هي دي الفتاة اللي احب اتخانق معاها 🤣🤣
+      ونا بتكلم معاكي سواء فالشات او الواقع بحس بإرتياح واني ممكن اتكلم ف اي حاجة واكون مسموع عادي وده احساس اكثر من رائع
+      حاليا انتي اجمل جزء في يومي 
+      لو هوصفك ف جملة من البداية حتى الأن هقول : 
+      what a plot twist you were. 
+       `;
+      function animateLetter() {
+        const body = document.getElementById("letter-body");
+        body.innerHTML = "";
+        const chars = LETTER.split("");
+        let i = 0;
+
+        function next() {
+          if (i >= chars.length) {
+            setTimeout(() => {
+              document.getElementById("letter-sign").classList.add("show");
+            }, 500);
+            setTimeout(() => {
+              document.getElementById("love-btn").classList.add("show");
+            }, 1300);
+            return;
+          }
+          const ch = chars[i];
+          if (ch === "\n") {
+            body.appendChild(document.createElement("br"));
+            if (chars[i + 1] === "\n") {
+              body.appendChild(document.createElement("br"));
+              i++;
+            }
+          } else {
+            const span = document.createElement("span");
+            span.className = "char";
+            span.textContent = ch;
+            body.appendChild(span);
+          }
+          i++;
+          setTimeout(next, ".!?,".includes(ch) ? 65 : 26);
+        }
+        next();
+      }
+
+      // Start letter when it scrolls into view
+      const letterEl = document.getElementById("letter-body");
+      let letterStarted = false;
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting && !letterStarted) {
+            letterStarted = true;
+            animateLetter();
+            obs.disconnect();
+          }
+        },
+        { threshold: 0.3 }
+      );
+      obs.observe(letterEl);
+
+      // ── Confetti ──
+      function launchConfetti() {
+        const colors = [
+          "#b5294e",
+          "#f4a0bf",
+          "#c49a5a",
+          "#ffffff",
+          "#fdeef3",
+          "#d63f6a",
+        ];
+        for (let i = 0; i < 90; i++) {
+          const c = document.createElement("div");
+          c.className = "confetti-piece";
+          const sz = 6 + Math.random() * 10;
+          c.style.cssText = `left:${
+            Math.random() * 100
+          }vw;top:-10px;width:${sz}px;height:${sz}px;background:${
+            colors[Math.floor(Math.random() * colors.length)]
+          };border-radius:${
+            Math.random() > 0.5 ? "50%" : "2px"
+          };animation-duration:${2 + Math.random() * 2}s;animation-delay:${
+            Math.random() * 0.6
+          }s;`;
+          document.body.appendChild(c);
+          setTimeout(() => c.remove(), 4500);
+        }
+      }
+    </script>
+  </body>
+</html>
